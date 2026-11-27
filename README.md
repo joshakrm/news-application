@@ -7,6 +7,15 @@ to subscribers and logged through the project's own REST API.
 
 Built with Django, Django REST Framework and MariaDB.
 
+* **Repository:** <https://github.com/joshakrm/news-application>
+* **Documentation:** open
+  [`docs/_build/html/index.html`](docs/_build/html/index.html) in a
+  browser after cloning (generated with Sphinx).
+
+There are two ways to run the site: in a
+[virtual environment](#setup-with-a-virtual-environment-venv) or with
+[Docker](#setup-with-docker).
+
 ## Features
 
 * **Custom user model** with four roles – Reader, Editor, Journalist,
@@ -25,20 +34,39 @@ Built with Django, Django REST Framework and MariaDB.
 The planning (requirements, data model, normalisation, page plan) is in
 [docs/design.md](docs/design.md).
 
-## Setup
+## Secrets and configuration
+
+No secrets are stored in this repository. Passwords and the Django
+secret key are read from a `.env` file that you create yourself from
+[`.env.example`](.env.example); `.env` is listed in `.gitignore`, so it
+is never committed.
+
+* **`SECRET_KEY`** – generate your own (after installing the
+  requirements):
+
+  ```bash
+  python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+  ```
+
+* **`DB_PASSWORD`** – choose any password. With venv you give the same
+  password to MariaDB in step 3 below; with Docker Compose the database
+  container is created with whatever password is in your `.env`.
+
+The values in `.env.example` are placeholders that work for a local
+test, so the reviewer needs no real credentials to run the project.
+
+## Setup with a virtual environment (venv)
 
 Requirements: Git, Python 3.12+ and MariaDB 10.6+.
 
 ### 1. Clone the repository and enter the project folder
 
-Replace the URL with the address of your copy of the repository.
-
 ```bash
-git clone https://github.com/<your-username>/news_capstone.git
+git clone https://github.com/joshakrm/news-application.git
 ```
 
 ```bash
-cd news_capstone
+cd news-application
 ```
 
 All the commands below are run from this folder (the one that contains
@@ -89,6 +117,8 @@ ignored by git, so your secrets are never committed.
 | `SECRET_KEY` | development key | Django's secret key. Use a long random value. |
 | `DEBUG` | `False` | `True` for local development (set in `.env.example`). |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names the site may be served from. |
+| `CSRF_TRUSTED_ORIGINS` | *(empty)* | Comma-separated origins trusted for form posts when the site is served over HTTPS behind a proxy. |
+| `DB_ENGINE` | `mariadb` | `mariadb`, or `sqlite` to use a local SQLite file with no database server. |
 | `DB_NAME` | `news_db` | MariaDB database name. |
 | `DB_USER` | `news_user` | MariaDB user. |
 | `DB_PASSWORD` | `news_password` | MariaDB password. |
@@ -126,6 +156,75 @@ articles and a newsletter.
 
 Open <http://127.0.0.1:8000/>.
 
+## Setup with Docker
+
+Requirement: Docker (Docker Desktop includes Docker Compose). Clone the
+repository and enter the folder as in step 1 above.
+
+### Option A – Docker Compose with MariaDB (recommended)
+
+This starts two containers: the site and a MariaDB database.
+
+Create your `.env` file (the database container takes its name, user and
+password from it):
+
+```bash
+cp .env.example .env    # Windows: copy .env.example .env
+```
+
+Build and start everything:
+
+```bash
+docker compose up --build
+```
+
+Wait for `Starting WSGI development server`, then open
+<http://localhost:8000/>. The migrations are applied automatically.
+
+Optionally, in a second terminal, load the demo accounts:
+
+```bash
+docker compose exec web python manage.py seed_demo
+```
+
+Stop with `Ctrl+C`. To also delete the database volume:
+
+```bash
+docker compose down -v
+```
+
+### Option B – a single container (no database server)
+
+Useful for a quick look or for the
+[Docker playground](https://labs.play-with-docker.com/). The image then
+stores its data in a SQLite file inside the container, so nothing is
+kept when the container is removed.
+
+```bash
+docker build -t news-application .
+```
+
+```bash
+docker run --rm -p 8000:8000 -e LOAD_DEMO_DATA=True news-application
+```
+
+Open <http://localhost:8000/>. `LOAD_DEMO_DATA=True` creates the demo
+accounts listed above; leave it out for an empty site.
+
+In the Docker playground the site is served over HTTPS, so add the
+playground address as a trusted origin for the forms to work, then click
+the **8000** port badge:
+
+```bash
+docker run --rm -p 8000:8000 -e LOAD_DEMO_DATA=True -e CSRF_TRUSTED_ORIGINS=https://*.play-with-docker.com news-application
+```
+
+### Running the tests in Docker
+
+```bash
+docker run --rm --entrypoint python news-application manage.py test
+```
+
 ## Using the site
 
 1. **Publisher** – sign up with the *Publisher* role and name your
@@ -147,6 +246,20 @@ python manage.py test
 
 No server needs to be running: the outgoing `/api/approved/` request and
 the emails are mocked.
+
+## Documentation
+
+The code is documented with docstrings and published with Sphinx. The
+generated pages are committed in `docs/_build/html`. To rebuild them
+after changing the code (with the virtual environment active):
+
+```bash
+cd docs
+```
+
+```bash
+make html    # Windows: .\make.bat html
+```
 
 ## REST API
 
@@ -192,6 +305,11 @@ news/
     api_permissions.py, serializers.py   REST API
     tests.py           Automated tests
     templates/, static/                  Front end
+docs/                  Sphinx sources; generated pages in docs/_build/html
 docs/design.md         Requirements, data model and page plan
+Dockerfile             Image for the site
+docker-compose.yml     Site + MariaDB
+docker-entrypoint.sh   Container start-up: migrate, then run the server
+requirements.txt       Python dependencies
 .env.example           Template for the .env settings file
 ```
