@@ -18,10 +18,17 @@ DEMO_USERS = [
 
 
 class Command(BaseCommand):
+    """Create demo accounts and content for trying out the site.
+
+    Run it with ``python manage.py seed_demo``. Running it again does
+    nothing if the demo data already exists.
+    """
+
     help = 'Create demo users, a publisher, articles and a newsletter.'
 
     @transaction.atomic
     def handle(self, *args, **options):
+        """Create the demo users, publisher, articles and newsletter."""
         if CustomUser.objects.filter(username='editor').exists():
             self.stdout.write('Demo data already exists; nothing to do.')
             return
