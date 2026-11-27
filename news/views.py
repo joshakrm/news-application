@@ -32,9 +32,11 @@ from .selectors import (
 def role_required(*roles):
     """Allow a view only for logged-in users with one of ``roles``."""
     def decorator(view_func):
+        """Wrap ``view_func`` with the login and role checks."""
         @wraps(view_func)
         @login_required
         def wrapper(request, *args, **kwargs):
+            """Run the view, or raise 403 for any other role."""
             if request.user.role not in roles:
                 raise PermissionDenied
             return view_func(request, *args, **kwargs)
@@ -45,6 +47,7 @@ def role_required(*roles):
 def content_permission_required(codename):
     """Require login and the given ``news`` model permission (else 403)."""
     def decorator(view_func):
+        """Wrap ``view_func`` with the login and permission checks."""
         return login_required(
             permission_required(f'news.{codename}', raise_exception=True)(
                 view_func
