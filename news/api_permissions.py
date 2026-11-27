@@ -27,6 +27,12 @@ class ContentPermission(BasePermission):
     """
 
     def has_permission(self, request, view):
+        """Check the model permission that matches the request method.
+
+        :returns: ``True`` if the user's role allows this kind of request
+            on the view's model.
+        :rtype: bool
+        """
         user = request.user
         if not user or not user.is_authenticated:
             return False
@@ -38,6 +44,7 @@ class ContentPermission(BasePermission):
         )
 
     def has_object_permission(self, request, view, obj):
+        """Allow reads; allow writes only to editors or the author."""
         if request.method in SAFE_METHODS:
             return True
         user = request.user
@@ -50,6 +57,7 @@ class IsEditor(BasePermission):
     message = 'Only editors can perform this action.'
 
     def has_permission(self, request, view):
+        """Return ``True`` only for authenticated editors."""
         user = request.user
         return bool(user and user.is_authenticated and user.is_editor)
 
@@ -60,5 +68,6 @@ class IsReader(BasePermission):
     message = 'Only readers have subscriptions.'
 
     def has_permission(self, request, view):
+        """Return ``True`` only for authenticated readers."""
         user = request.user
         return bool(user and user.is_authenticated and user.is_reader)
