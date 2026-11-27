@@ -3,6 +3,10 @@
 Deployment-specific values (secret key, debug flag, database credentials,
 email backend) are loaded with django-environ from a ``.env`` file in
 the project root. Copy ``.env.example`` to ``.env`` and edit the values.
+
+The database is MariaDB by default. Setting ``DB_ENGINE=sqlite`` uses a
+SQLite file instead, which the Docker image does when a container is
+run on its own.
 """
 
 import sys

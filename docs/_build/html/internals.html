@@ -254,6 +254,9 @@ nothing if the demo data already exists.</p>
 <p>Deployment-specific values (secret key, debug flag, database credentials,
 email backend) are loaded with django-environ from a <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in
 the project root. Copy <code class="docutils literal notranslate"><span class="pre">.env.example</span></code> to <code class="docutils literal notranslate"><span class="pre">.env</span></code> and edit the values.</p>
+<p>The database is MariaDB by default. Setting <code class="docutils literal notranslate"><span class="pre">DB_ENGINE=sqlite</span></code> uses a
+SQLite file instead, which the Docker image does when a container is
+run on its own.</p>
 </section>
 <section id="module-news_project.urls">
 <span id="project-url-configuration"></span><h2>Project URL configuration<a class="headerlink" href="#module-news_project.urls" title="Link to this heading"></a></h2>
