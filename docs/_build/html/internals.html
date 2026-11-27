@@ -1,0 +1,294 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internals &mdash; The Daily Dispatch 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="REST API code" href="rest.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            The Daily Dispatch
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Using the site</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Using the REST API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Code reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="models.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="website.html">Website</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rest.html">REST API code</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Internals</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-news.selectors">Selectors (shared queries)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#news.selectors.base_articles"><code class="docutils literal notranslate"><span class="pre">base_articles()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.selectors.approved_articles"><code class="docutils literal notranslate"><span class="pre">approved_articles()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.selectors.visible_articles"><code class="docutils literal notranslate"><span class="pre">visible_articles()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.selectors.subscribed_articles"><code class="docutils literal notranslate"><span class="pre">subscribed_articles()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.selectors.approve_article"><code class="docutils literal notranslate"><span class="pre">approve_article()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-news.services">Services (approval side effects)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#news.services.get_subscriber_emails"><code class="docutils literal notranslate"><span class="pre">get_subscriber_emails()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.services.email_article_to_subscribers"><code class="docutils literal notranslate"><span class="pre">email_article_to_subscribers()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.services.post_article_to_approved_api"><code class="docutils literal notranslate"><span class="pre">post_article_to_approved_api()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-news.signals">Signals</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#news.signals.ensure_role_groups"><code class="docutils literal notranslate"><span class="pre">ensure_role_groups()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.signals.remember_previous_approval"><code class="docutils literal notranslate"><span class="pre">remember_previous_approval()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#news.signals.share_article_on_approval"><code class="docutils literal notranslate"><span class="pre">share_article_on_approval()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-news.apps">App configuration</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#news.apps.NewsConfig"><code class="docutils literal notranslate"><span class="pre">NewsConfig</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#news.apps.NewsConfig.ready"><code class="docutils literal notranslate"><span class="pre">NewsConfig.ready()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-news.management.commands.seed_demo">Demo data command</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#news.management.commands.seed_demo.Command"><code class="docutils literal notranslate"><span class="pre">Command</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#news.management.commands.seed_demo.Command.handle"><code class="docutils literal notranslate"><span class="pre">Command.handle()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#module-news_project.settings">Project settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-news_project.urls">Project URL configuration</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">The Daily Dispatch</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Internals</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/internals.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="internals">
+<h1>Internals<a class="headerlink" href="#internals" title="Link to this heading"></a></h1>
+<section id="module-news.selectors">
+<span id="selectors-shared-queries"></span><h2>Selectors (shared queries)<a class="headerlink" href="#module-news.selectors" title="Link to this heading"></a></h2>
+<p>Reusable queries shared by the website views and the API.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="news.selectors.base_articles">
+<span class="sig-prename descclassname"><span class="pre">news.selectors.</span></span><span class="sig-name descname"><span class="pre">base_articles</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/selectors.html#base_articles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.selectors.base_articles" title="Link to this definition"></a></dt>
+<dd><p>All articles with their related author and publisher preloaded.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.selectors.approved_articles">
+<span class="sig-prename descclassname"><span class="pre">news.selectors.</span></span><span class="sig-name descname"><span class="pre">approved_articles</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/selectors.html#approved_articles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.selectors.approved_articles" title="Link to this definition"></a></dt>
+<dd><p>Articles that have been approved and are visible to everyone.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.selectors.visible_articles">
+<span class="sig-prename descclassname"><span class="pre">news.selectors.</span></span><span class="sig-name descname"><span class="pre">visible_articles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/selectors.html#visible_articles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.selectors.visible_articles" title="Link to this definition"></a></dt>
+<dd><p>Articles the given user is allowed to open.</p>
+<p>Editors see everything, journalists see approved articles plus their
+own drafts, and everybody else sees approved articles only.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.selectors.subscribed_articles">
+<span class="sig-prename descclassname"><span class="pre">news.selectors.</span></span><span class="sig-name descname"><span class="pre">subscribed_articles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reader</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/selectors.html#subscribed_articles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.selectors.subscribed_articles" title="Link to this definition"></a></dt>
+<dd><p>Approved articles from the reader’s publishers and journalists.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.selectors.approve_article">
+<span class="sig-prename descclassname"><span class="pre">news.selectors.</span></span><span class="sig-name descname"><span class="pre">approve_article</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">article</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/selectors.html#approve_article"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.selectors.approve_article" title="Link to this definition"></a></dt>
+<dd><p>Mark the article as approved by <code class="docutils literal notranslate"><span class="pre">editor</span></code>.</p>
+<p>Saving fires the <code class="docutils literal notranslate"><span class="pre">post_save</span></code> signal, which emails subscribers and
+logs the article to <code class="docutils literal notranslate"><span class="pre">/api/approved/</span></code>. Returns <code class="docutils literal notranslate"><span class="pre">False</span></code> when the
+article was already approved and nothing was changed.</p>
+</dd></dl>
+
+</section>
+<section id="module-news.services">
+<span id="services-approval-side-effects"></span><h2>Services (approval side effects)<a class="headerlink" href="#module-news.services" title="Link to this heading"></a></h2>
+<p>Actions performed when an article is approved.</p>
+<p>These functions are called from the <code class="docutils literal notranslate"><span class="pre">post_save</span></code> signal in
+<code class="docutils literal notranslate"><span class="pre">news.signals</span></code> and are kept separate so they can be tested and mocked
+independently.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="news.services.get_subscriber_emails">
+<span class="sig-prename descclassname"><span class="pre">news.services.</span></span><span class="sig-name descname"><span class="pre">get_subscriber_emails</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">article</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/services.html#get_subscriber_emails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.services.get_subscriber_emails" title="Link to this definition"></a></dt>
+<dd><p>Return the email addresses of readers who should get the article.</p>
+<p>Subscribers of the article’s author always receive it; subscribers of
+the publisher receive it too when the article is publisher content.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.services.email_article_to_subscribers">
+<span class="sig-prename descclassname"><span class="pre">news.services.</span></span><span class="sig-name descname"><span class="pre">email_article_to_subscribers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">article</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/services.html#email_article_to_subscribers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.services.email_article_to_subscribers" title="Link to this definition"></a></dt>
+<dd><p>Email the approved article to every subscriber.</p>
+<p>Each subscriber gets an individual message so addresses are never
+shared. Returns the number of emails sent; mail errors are logged and
+never interrupt the approval itself.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.services.post_article_to_approved_api">
+<span class="sig-prename descclassname"><span class="pre">news.services.</span></span><span class="sig-name descname"><span class="pre">post_article_to_approved_api</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">article</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/services.html#post_article_to_approved_api"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.services.post_article_to_approved_api" title="Link to this definition"></a></dt>
+<dd><p>POST the approved article to our own <code class="docutils literal notranslate"><span class="pre">/api/approved/</span></code> endpoint.</p>
+<p>The request is authenticated with the approving editor’s API token.
+Returns <code class="docutils literal notranslate"><span class="pre">True</span></code> when the endpoint confirmed the log entry. Network
+errors are logged and reported as <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd></dl>
+
+</section>
+<section id="module-news.signals">
+<span id="signals"></span><h2>Signals<a class="headerlink" href="#module-news.signals" title="Link to this heading"></a></h2>
+<p>Signal handlers for the news application.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="news.signals.ensure_role_groups">
+<span class="sig-prename descclassname"><span class="pre">news.signals.</span></span><span class="sig-name descname"><span class="pre">ensure_role_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sender</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/signals.html#ensure_role_groups"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.signals.ensure_role_groups" title="Link to this definition"></a></dt>
+<dd><p>Create the Reader, Editor and Journalist groups after migrating.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.signals.remember_previous_approval">
+<span class="sig-prename descclassname"><span class="pre">news.signals.</span></span><span class="sig-name descname"><span class="pre">remember_previous_approval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sender</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/signals.html#remember_previous_approval"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.signals.remember_previous_approval" title="Link to this definition"></a></dt>
+<dd><p>Record whether the article was already approved before this save.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="news.signals.share_article_on_approval">
+<span class="sig-prename descclassname"><span class="pre">news.signals.</span></span><span class="sig-name descname"><span class="pre">share_article_on_approval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sender</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/signals.html#share_article_on_approval"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.signals.share_article_on_approval" title="Link to this definition"></a></dt>
+<dd><p>Email subscribers and log the article the moment it is approved.</p>
+<p>Runs only on the transition from unapproved to approved, so editing
+an already approved article does not notify subscribers again.</p>
+</dd></dl>
+
+</section>
+<section id="module-news.apps">
+<span id="app-configuration"></span><h2>App configuration<a class="headerlink" href="#module-news.apps" title="Link to this heading"></a></h2>
+<p>Application configuration for the news app.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="news.apps.NewsConfig">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">news.apps.</span></span><span class="sig-name descname"><span class="pre">NewsConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">app_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">app_module</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/apps.html#NewsConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.apps.NewsConfig" title="Link to this definition"></a></dt>
+<dd><p>Configuration for the <code class="docutils literal notranslate"><span class="pre">news</span></code> app.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="news.apps.NewsConfig.ready">
+<span class="sig-name descname"><span class="pre">ready</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/apps.html#NewsConfig.ready"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.apps.NewsConfig.ready" title="Link to this definition"></a></dt>
+<dd><p>Register the signal handlers when Django starts.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-news.management.commands.seed_demo">
+<span id="demo-data-command"></span><h2>Demo data command<a class="headerlink" href="#module-news.management.commands.seed_demo" title="Link to this heading"></a></h2>
+<p>Management command that loads a small set of demo data.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="news.management.commands.seed_demo.Command">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">news.management.commands.seed_demo.</span></span><span class="sig-name descname"><span class="pre">Command</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stdout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stderr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/management/commands/seed_demo.html#Command"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.management.commands.seed_demo.Command" title="Link to this definition"></a></dt>
+<dd><p>Create demo accounts and content for trying out the site.</p>
+<p>Run it with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">manage.py</span> <span class="pre">seed_demo</span></code>. Running it again does
+nothing if the demo data already exists.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="news.management.commands.seed_demo.Command.handle">
+<span class="sig-name descname"><span class="pre">handle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/news/management/commands/seed_demo.html#Command.handle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#news.management.commands.seed_demo.Command.handle" title="Link to this definition"></a></dt>
+<dd><p>Create the demo users, publisher, articles and newsletter.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-news_project.settings">
+<span id="project-settings"></span><h2>Project settings<a class="headerlink" href="#module-news_project.settings" title="Link to this heading"></a></h2>
+<p>Django settings for the news_project project.</p>
+<p>Deployment-specific values (secret key, debug flag, database credentials,
+email backend) are loaded with django-environ from a <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in
+the project root. Copy <code class="docutils literal notranslate"><span class="pre">.env.example</span></code> to <code class="docutils literal notranslate"><span class="pre">.env</span></code> and edit the values.</p>
+</section>
+<section id="module-news_project.urls">
+<span id="project-url-configuration"></span><h2>Project URL configuration<a class="headerlink" href="#module-news_project.urls" title="Link to this heading"></a></h2>
+<p>URL configuration for the news_project project.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="rest.html" class="btn btn-neutral float-left" title="REST API code" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joshua.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

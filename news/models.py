@@ -26,6 +26,8 @@ class CustomUser(AbstractUser):
     """
 
     class Role(models.TextChoices):
+        """The four roles a user can have (stored value, label)."""
+
         READER = 'reader', 'Reader'
         EDITOR = 'editor', 'Editor'
         JOURNALIST = 'journalist', 'Journalist'
@@ -53,22 +55,27 @@ class CustomUser(AbstractUser):
     )
 
     def __str__(self):
+        """Return the user's full name, or the username if none is set."""
         return self.get_full_name() or self.username
 
     @property
     def is_reader(self):
+        """``True`` when the user has the Reader role."""
         return self.role == self.Role.READER
 
     @property
     def is_editor(self):
+        """``True`` when the user has the Editor role."""
         return self.role == self.Role.EDITOR
 
     @property
     def is_journalist(self):
+        """``True`` when the user has the Journalist role."""
         return self.role == self.Role.JOURNALIST
 
     @property
     def is_publisher(self):
+        """``True`` when the user has the Publisher role."""
         return self.role == self.Role.PUBLISHER
 
     @property
@@ -119,6 +126,7 @@ class CustomUser(AbstractUser):
             self.subscribed_journalists.clear()
 
     def save(self, *args, **kwargs):
+        """Save the user, then bring their group in line with their role."""
         super().save(*args, **kwargs)
         self.sync_role()
 
@@ -156,12 +164,16 @@ class Publisher(models.Model):
     )
 
     class Meta:
+        """List publishers alphabetically by name."""
+
         ordering = ['name']
 
     def __str__(self):
+        """Return the publication's name."""
         return self.name
 
     def get_absolute_url(self):
+        """Return the URL of the publisher's detail page."""
         return reverse('news:publisher_detail', args=[self.pk])
 
 
@@ -203,13 +215,17 @@ class Article(models.Model):
     approved_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
+        """List the newest articles first."""
+
         ordering = ['-created_at']
 
     def __str__(self):
+        """Return the article's title."""
         return self.title
 
     @property
     def is_independent(self):
+        """``True`` when the article has no publisher."""
         return self.publisher_id is None
 
     def clean(self):
@@ -229,6 +245,7 @@ class Article(models.Model):
             )
 
     def get_absolute_url(self):
+        """Return the URL of the article's detail page."""
         return reverse('news:article_detail', args=[self.pk])
 
 
@@ -250,12 +267,16 @@ class Newsletter(models.Model):
     )
 
     class Meta:
+        """List the newest newsletters first."""
+
         ordering = ['-created_at']
 
     def __str__(self):
+        """Return the newsletter's title."""
         return self.title
 
     def get_absolute_url(self):
+        """Return the URL of the newsletter's detail page."""
         return reverse('news:newsletter_detail', args=[self.pk])
 
 
@@ -281,7 +302,10 @@ class ApprovedArticleLog(models.Model):
     logged_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """List the most recent log entries first."""
+
         ordering = ['-logged_at']
 
     def __str__(self):
+        """Return the logged title with the time it was logged."""
         return f'{self.title} (logged {self.logged_at:%Y-%m-%d %H:%M})'

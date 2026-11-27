@@ -39,6 +39,8 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(Publisher)
 class PublisherAdmin(admin.ModelAdmin):
+    """Admin for publishers, with pickers for their staff."""
+
     list_display = ['name', 'owner', 'created_at']
     search_fields = ['name']
     filter_horizontal = ['editors', 'journalists']
@@ -46,6 +48,8 @@ class PublisherAdmin(admin.ModelAdmin):
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
+    """Admin for articles; the approval fields are read-only."""
+
     list_display = ['title', 'author', 'publisher', 'approved', 'created_at']
     list_filter = ['approved', 'publisher']
     search_fields = ['title', 'content']
@@ -56,6 +60,8 @@ class ArticleAdmin(admin.ModelAdmin):
 
 @admin.register(Newsletter)
 class NewsletterAdmin(admin.ModelAdmin):
+    """Admin for newsletters, with a picker for their articles."""
+
     list_display = ['title', 'author', 'created_at']
     search_fields = ['title']
     filter_horizontal = ['articles']
@@ -63,5 +69,7 @@ class NewsletterAdmin(admin.ModelAdmin):
 
 @admin.register(ApprovedArticleLog)
 class ApprovedArticleLogAdmin(admin.ModelAdmin):
+    """Read-only admin view of the approved-article log."""
+
     list_display = ['title', 'logged_by', 'logged_at']
     readonly_fields = ['article', 'title', 'logged_by', 'logged_at']

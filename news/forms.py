@@ -27,10 +27,17 @@ class RegistrationForm(UserCreationForm):
     )
 
     class Meta:
+        """Build the form from the user model, including the role."""
+
         model = CustomUser
         fields = ['username', 'first_name', 'last_name', 'email', 'role']
 
     def clean_email(self):
+        """Normalise the email address and reject duplicates.
+
+        :raises django.forms.ValidationError: If another account already
+            uses the address (compared case-insensitively).
+        """
         email = self.cleaned_data['email'].strip().lower()
         if CustomUser.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
@@ -73,6 +80,8 @@ class PublisherForm(forms.ModelForm):
     """Let a publisher edit their publication and assign its staff."""
 
     class Meta:
+        """Edit the publication details and its staff lists."""
+
         model = Publisher
         fields = ['name', 'description', 'editors', 'journalists']
         widgets = {
@@ -82,6 +91,7 @@ class PublisherForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Limit the staff choices to active editors and journalists."""
         super().__init__(*args, **kwargs)
         Role = CustomUser.Role
         for field_name, role in (('editors', Role.EDITOR),
@@ -97,6 +107,7 @@ class PublisherForm(forms.ModelForm):
         )
 
     def clean_name(self):
+        """Strip surrounding spaces and reject a blank name."""
         name = self.cleaned_data['name'].strip()
         if not name:
             raise forms.ValidationError('The name cannot be blank.')
@@ -111,11 +122,18 @@ class ArticleForm(forms.ModelForm):
     """
 
     class Meta:
+        """Expose the title, content and optional publisher."""
+
         model = Article
         fields = ['title', 'content', 'publisher']
         widgets = {'content': forms.Textarea(attrs={'rows': 12})}
 
     def __init__(self, *args, author, **kwargs):
+        """Bind the form to its author.
+
+        :param author: The journalist writing the article. Only the
+            publishers this journalist writes for are offered.
+        """
         super().__init__(*args, **kwargs)
         self.instance.author = author
         self.fields['publisher'].queryset = Publisher.objects.filter(
@@ -124,6 +142,7 @@ class ArticleForm(forms.ModelForm):
         self.fields['publisher'].empty_label = 'Independent (no publisher)'
 
     def clean_title(self):
+        """Strip surrounding spaces and reject a blank title."""
         title = self.cleaned_data['title'].strip()
         if not title:
             raise forms.ValidationError('The title cannot be blank.')
@@ -134,6 +153,8 @@ class NewsletterForm(forms.ModelForm):
     """Create or edit a newsletter made of approved articles."""
 
     class Meta:
+        """Expose the title, description and article selection."""
+
         model = Newsletter
         fields = ['title', 'description', 'articles']
         widgets = {
@@ -142,6 +163,7 @@ class NewsletterForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Offer only approved articles for inclusion."""
         super().__init__(*args, **kwargs)
         self.fields['articles'].queryset = Article.objects.filter(
             approved=True

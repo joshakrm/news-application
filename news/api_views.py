@@ -30,9 +30,11 @@ class ArticleListCreateView(generics.ListCreateAPIView):
     model_name = 'article'
 
     def get_queryset(self):
+        """Return every approved article."""
         return approved_articles()
 
     def perform_create(self, serializer):
+        """Save the new article with the client as its author."""
         serializer.save(author=self.request.user)
 
 
@@ -43,6 +45,7 @@ class SubscribedArticleListView(generics.ListAPIView):
     permission_classes = [IsReader]
 
     def get_queryset(self):
+        """Return approved articles from the reader's subscriptions."""
         return subscribed_articles(self.request.user)
 
 
@@ -53,6 +56,7 @@ class PendingArticleListView(generics.ListAPIView):
     permission_classes = [IsEditor]
 
     def get_queryset(self):
+        """Return the articles that have not been approved yet."""
         return base_articles().filter(approved=False)
 
 
@@ -64,6 +68,7 @@ class ArticleDetailView(generics.RetrieveUpdateDestroyAPIView):
     model_name = 'article'
 
     def get_queryset(self):
+        """Return the articles the client is allowed to see."""
         # Unapproved articles are hidden (404) from users who may not
         # see them, so their existence is not revealed.
         return visible_articles(self.request.user)
@@ -75,6 +80,12 @@ class ArticleApproveView(APIView):
     permission_classes = [IsEditor]
 
     def post(self, request, pk):
+        """Approve the article with primary key ``pk``.
+
+        :returns: The approved article, or a 400 response if it had
+            already been approved.
+        :rtype: rest_framework.response.Response
+        """
         article = generics.get_object_or_404(base_articles(), pk=pk)
         if not approve_article(article, request.user):
             return Response(
@@ -95,6 +106,7 @@ class NewsletterListCreateView(generics.ListCreateAPIView):
     model_name = 'newsletter'
 
     def perform_create(self, serializer):
+        """Save the new newsletter with the client as its author."""
         serializer.save(author=self.request.user)
 
 
@@ -138,6 +150,7 @@ class CurrentUserView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
 
     def get_object(self):
+        """Return the user who made the request."""
         return self.request.user
 
 
@@ -153,5 +166,6 @@ class ApprovedArticleLogView(generics.ListCreateAPIView):
     permission_classes = [IsEditor]
 
     def perform_create(self, serializer):
+        """Store the log entry with the article's title and the editor."""
         article = serializer.validated_data['article']
         serializer.save(title=article.title, logged_by=self.request.user)
