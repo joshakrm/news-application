@@ -1,0 +1,211 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>news.management.commands.seed_demo &mdash; The Daily Dispatch 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            The Daily Dispatch
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../usage.html">Using the site</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Using the REST API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Code reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../models.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../website.html">Website</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../rest.html">REST API code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../internals.html">Internals</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">The Daily Dispatch</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">news.management.commands.seed_demo</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for news.management.commands.seed_demo</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Management command that loads a small set of demo data."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.core.management.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseCommand</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">transaction</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">news.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Article</span><span class="p">,</span> <span class="n">CustomUser</span><span class="p">,</span> <span class="n">Newsletter</span><span class="p">,</span> <span class="n">Publisher</span>
+
+<span class="n">DEMO_PASSWORD</span> <span class="o">=</span> <span class="s1">'DemoPass123!'</span>
+
+<span class="n">DEMO_USERS</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="c1"># (username, first name, last name, role)</span>
+    <span class="p">(</span><span class="s1">'reader'</span><span class="p">,</span> <span class="s1">'Riya'</span><span class="p">,</span> <span class="s1">'Naidoo'</span><span class="p">,</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">Role</span><span class="o">.</span><span class="n">READER</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'editor'</span><span class="p">,</span> <span class="s1">'Elena'</span><span class="p">,</span> <span class="s1">'Marsh'</span><span class="p">,</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">Role</span><span class="o">.</span><span class="n">EDITOR</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'journalist'</span><span class="p">,</span> <span class="s1">'Jamal'</span><span class="p">,</span> <span class="s1">'Okafor'</span><span class="p">,</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">Role</span><span class="o">.</span><span class="n">JOURNALIST</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'freelancer'</span><span class="p">,</span> <span class="s1">'Freya'</span><span class="p">,</span> <span class="s1">'Lindqvist'</span><span class="p">,</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">Role</span><span class="o">.</span><span class="n">JOURNALIST</span><span class="p">),</span>
+    <span class="p">(</span><span class="s1">'publisher'</span><span class="p">,</span> <span class="s1">'Paolo'</span><span class="p">,</span> <span class="s1">'Ferreira'</span><span class="p">,</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">Role</span><span class="o">.</span><span class="n">PUBLISHER</span><span class="p">),</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="Command">
+<a class="viewcode-back" href="../../../../internals.html#news.management.commands.seed_demo.Command">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Command</span><span class="p">(</span><span class="n">BaseCommand</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create demo accounts and content for trying out the site.</span>
+
+<span class="sd">    Run it with ``python manage.py seed_demo``. Running it again does</span>
+<span class="sd">    nothing if the demo data already exists.</span>
+<span class="sd">    """</span>
+
+    <span class="n">help</span> <span class="o">=</span> <span class="s1">'Create demo users, a publisher, articles and a newsletter.'</span>
+
+<div class="viewcode-block" id="Command.handle">
+<a class="viewcode-back" href="../../../../internals.html#news.management.commands.seed_demo.Command.handle">[docs]</a>
+    <span class="nd">@transaction</span><span class="o">.</span><span class="n">atomic</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create the demo users, publisher, articles and newsletter."""</span>
+        <span class="k">if</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="s1">'editor'</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'Demo data already exists; nothing to do.'</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="n">users</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">username</span><span class="p">,</span> <span class="n">first_name</span><span class="p">,</span> <span class="n">last_name</span><span class="p">,</span> <span class="n">role</span> <span class="ow">in</span> <span class="n">DEMO_USERS</span><span class="p">:</span>
+            <span class="n">users</span><span class="p">[</span><span class="n">username</span><span class="p">]</span> <span class="o">=</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">create_user</span><span class="p">(</span>
+                <span class="n">username</span><span class="o">=</span><span class="n">username</span><span class="p">,</span>
+                <span class="n">email</span><span class="o">=</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s1">@example.com'</span><span class="p">,</span>
+                <span class="n">password</span><span class="o">=</span><span class="n">DEMO_PASSWORD</span><span class="p">,</span>
+                <span class="n">first_name</span><span class="o">=</span><span class="n">first_name</span><span class="p">,</span>
+                <span class="n">last_name</span><span class="o">=</span><span class="n">last_name</span><span class="p">,</span>
+                <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">publisher</span> <span class="o">=</span> <span class="n">Publisher</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">owner</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'publisher'</span><span class="p">],</span>
+            <span class="n">name</span><span class="o">=</span><span class="s1">'The Harbour Herald'</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="s1">'Local reporting from the waterfront and beyond.'</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">publisher</span><span class="o">.</span><span class="n">editors</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">users</span><span class="p">[</span><span class="s1">'editor'</span><span class="p">])</span>
+        <span class="n">publisher</span><span class="o">.</span><span class="n">journalists</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">users</span><span class="p">[</span><span class="s1">'journalist'</span><span class="p">])</span>
+
+        <span class="n">users</span><span class="p">[</span><span class="s1">'reader'</span><span class="p">]</span><span class="o">.</span><span class="n">subscribed_publishers</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">publisher</span><span class="p">)</span>
+        <span class="n">users</span><span class="p">[</span><span class="s1">'reader'</span><span class="p">]</span><span class="o">.</span><span class="n">subscribed_journalists</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">users</span><span class="p">[</span><span class="s1">'freelancer'</span><span class="p">])</span>
+
+        <span class="c1"># Approved articles are created directly as approved history, so</span>
+        <span class="c1"># ``bulk_create`` is used to skip the approval notifications.</span>
+        <span class="n">Article</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">bulk_create</span><span class="p">([</span>
+            <span class="n">Article</span><span class="p">(</span>
+                <span class="n">title</span><span class="o">=</span><span class="s1">'Ferry service to resume after harbour repairs'</span><span class="p">,</span>
+                <span class="n">content</span><span class="o">=</span><span class="s1">'The morning ferry returns to its full timetable '</span>
+                        <span class="s1">'on Monday after six weeks of repairs to the '</span>
+                        <span class="s1">'eastern pier.</span><span class="se">\n\n</span><span class="s1">Commuters can expect the first '</span>
+                        <span class="s1">'sailing at 06:15.'</span><span class="p">,</span>
+                <span class="n">author</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'journalist'</span><span class="p">],</span> <span class="n">publisher</span><span class="o">=</span><span class="n">publisher</span><span class="p">,</span>
+                <span class="n">approved</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">approved_by</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'editor'</span><span class="p">],</span>
+            <span class="p">),</span>
+            <span class="n">Article</span><span class="p">(</span>
+                <span class="n">title</span><span class="o">=</span><span class="s1">'Inside the community garden feeding a suburb'</span><span class="p">,</span>
+                <span class="n">content</span><span class="o">=</span><span class="s1">'What began as three raised beds behind a library '</span>
+                        <span class="s1">'now supplies fresh vegetables to forty '</span>
+                        <span class="s1">'households every week.'</span><span class="p">,</span>
+                <span class="n">author</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'freelancer'</span><span class="p">],</span>
+                <span class="n">approved</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">approved_by</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'editor'</span><span class="p">],</span>
+            <span class="p">),</span>
+        <span class="p">])</span>
+        <span class="n">Article</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">title</span><span class="o">=</span><span class="s1">'Council to vote on new cycle lanes'</span><span class="p">,</span>
+            <span class="n">content</span><span class="o">=</span><span class="s1">'Councillors will decide on Thursday whether to fund '</span>
+                    <span class="s1">'twelve kilometres of protected cycle lanes.'</span><span class="p">,</span>
+            <span class="n">author</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'journalist'</span><span class="p">],</span> <span class="n">publisher</span><span class="o">=</span><span class="n">publisher</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">newsletter</span> <span class="o">=</span> <span class="n">Newsletter</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">title</span><span class="o">=</span><span class="s1">'The Weekend Read'</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="s1">'A hand-picked selection of the week</span><span class="se">\'</span><span class="s1">s stories.'</span><span class="p">,</span>
+            <span class="n">author</span><span class="o">=</span><span class="n">users</span><span class="p">[</span><span class="s1">'freelancer'</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="n">newsletter</span><span class="o">.</span><span class="n">articles</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">Article</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">approved</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">SUCCESS</span><span class="p">(</span>
+            <span class="s1">'Demo data created. Log in as reader, editor, journalist, '</span>
+            <span class="sa">f</span><span class="s1">'freelancer or publisher with the password </span><span class="si">{</span><span class="n">DEMO_PASSWORD</span><span class="si">}</span><span class="s1">'</span>
+        <span class="p">))</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joshua.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
