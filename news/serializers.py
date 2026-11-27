@@ -24,6 +24,8 @@ class UserSerializer(serializers.ModelSerializer):
     newsletters = serializers.SerializerMethodField()
 
     class Meta:
+        """Expose the public user fields as read-only."""
+
         model = CustomUser
         fields = [
             'id', 'username', 'first_name', 'last_name', 'role',
@@ -40,20 +42,24 @@ class UserSerializer(serializers.ModelSerializer):
         return list(queryset.values_list('pk', flat=True))
 
     def get_subscribed_publishers(self, user):
+        """Return the ids of the publishers a reader subscribes to."""
         subscriptions = user.reader_subscriptions
         return self._ids(subscriptions and subscriptions['publishers'])
 
     def get_subscribed_journalists(self, user):
+        """Return the ids of the journalists a reader subscribes to."""
         subscriptions = user.reader_subscriptions
         return self._ids(subscriptions and subscriptions['journalists'])
 
     def get_independent_articles(self, user):
+        """Return the ids of a journalist's approved independent articles."""
         articles = user.independent_articles
         if articles is not None:
             articles = articles.filter(approved=True)
         return self._ids(articles)
 
     def get_newsletters(self, user):
+        """Return the ids of a journalist's newsletters."""
         return self._ids(user.independent_newsletters)
 
 
@@ -64,6 +70,8 @@ class PublisherSerializer(serializers.ModelSerializer):
     journalists = serializers.StringRelatedField(many=True, read_only=True)
 
     class Meta:
+        """Expose the publisher fields as read-only."""
+
         model = Publisher
         fields = [
             'id', 'name', 'description', 'owner', 'created_at',
@@ -86,6 +94,8 @@ class ArticleSerializer(serializers.ModelSerializer):
                                            read_only=True, default=None)
 
     class Meta:
+        """Article fields; authorship and approval are read-only."""
+
         model = Article
         fields = [
             'id', 'title', 'content', 'author', 'author_name',
@@ -97,6 +107,7 @@ class ArticleSerializer(serializers.ModelSerializer):
         ]
 
     def validate_title(self, value):
+        """Strip surrounding spaces and reject a blank title."""
         if not value.strip():
             raise serializers.ValidationError('The title cannot be blank.')
         return value.strip()
@@ -131,6 +142,8 @@ class NewsletterSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
+        """Newsletter fields; the author and date are read-only."""
+
         model = Newsletter
         fields = [
             'id', 'title', 'description', 'created_at',
@@ -143,11 +156,14 @@ class ApprovedArticleLogSerializer(serializers.ModelSerializer):
     """Serializer for the ``/api/approved/`` log endpoint."""
 
     class Meta:
+        """Log fields; only the article is supplied by the client."""
+
         model = ApprovedArticleLog
         fields = ['id', 'article', 'title', 'logged_by', 'logged_at']
         read_only_fields = ['title', 'logged_by', 'logged_at']
 
     def validate_article(self, article):
+        """Reject articles that have not been approved."""
         if not article.approved:
             raise serializers.ValidationError(
                 'Only approved articles can be logged.'
