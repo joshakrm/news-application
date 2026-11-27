@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Publishers · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">Publishers</h1>
+  <div class="card-list">
+    {% for publisher in publishers %}
+      <article class="card">
+        <h2><a href="{{ publisher.get_absolute_url }}">{{ publisher.name }}</a></h2>
+        <p class="excerpt">{{ publisher.description|truncatewords:40 }}</p>
+      </article>
+    {% empty %}
+      <p class="empty">No publishers have been added yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

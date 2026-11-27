@@ -1,0 +1,15 @@
+<article class="card">
+  <p class="kicker">
+    {% if article.publisher %}
+      <a href="{{ article.publisher.get_absolute_url }}">{{ article.publisher }}</a>
+    {% else %}
+      Independent
+    {% endif %}
+  </p>
+  <h2><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>
+  <p class="excerpt">{{ article.content|truncatewords:40 }}</p>
+  <p class="meta">
+    By <a href="{% url 'news:journalist_detail' article.author.pk %}">{{ article.author }}</a>
+    &middot; {{ article.created_at|date:"j F Y" }}
+  </p>
+</article>

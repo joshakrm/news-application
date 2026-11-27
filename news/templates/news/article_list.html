@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">{{ heading }}</h1>
+  <div class="card-list">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p class="empty">{{ empty_message|default:"No articles have been published yet." }}</p>
+    {% endfor %}
+  </div>
+{% endblock %}

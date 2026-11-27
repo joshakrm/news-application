@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">{{ heading }}</h1>
+  <form method="post" class="form" novalidate>
+    {% include 'news/_form.html' %}
+    <div class="actions">
+      <button type="submit" class="btn">Save newsletter</button>
+      <a class="btn btn-quiet" href="{% url 'news:newsletter_list' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

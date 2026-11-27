@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ journalist }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <p class="kicker">Journalist</p>
+  <div class="title-row">
+    <h1 class="page-title">{{ journalist }}</h1>
+    {% url 'news:journalist_subscribe' journalist.pk as subscribe_url %}
+    {% include 'news/_subscribe.html' %}
+  </div>
+  <p class="meta">
+    {% for publisher in journalist.publishers.all %}
+      <a href="{{ publisher.get_absolute_url }}">{{ publisher }}</a>{% if not forloop.last %}, {% endif %}
+    {% empty %}
+      Independent journalist
+    {% endfor %}
+  </p>
+
+  <h2 class="section-title">Articles</h2>
+  <div class="card-list">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p class="empty">This journalist has no published articles yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">{{ heading }}</h1>
+  <form method="post" class="form" novalidate>
+    {% include 'news/_form.html' %}
+    <p class="help">Articles are published once an editor has approved them.</p>
+    <div class="actions">
+      <button type="submit" class="btn">Save article</button>
+      <a class="btn btn-quiet" href="{% url 'news:article_list' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

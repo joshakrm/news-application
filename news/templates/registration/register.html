@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Sign up · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">Create an account</h1>
+  <form method="post" class="form form-narrow" novalidate>
+    {% include 'news/_form.html' %}
+    <div class="actions">
+      <button type="submit" class="btn">Sign up</button>
+    </div>
+    <p class="help">Already registered? <a href="{% url 'news:login' %}">Log in</a>.</p>
+  </form>
+  <script>
+    // Show the publication fields only when the Publisher role is chosen.
+    (function () {
+      var role = document.getElementById('id_role');
+      var fields = ['id_publisher_name', 'id_publisher_description'].map(
+        function (id) { return document.getElementById(id).closest('.field'); }
+      );
+      function toggle() {
+        fields.forEach(function (field) {
+          field.hidden = role.value !== 'publisher';
+        });
+      }
+      role.addEventListener('change', toggle);
+      toggle();
+    })();
+  </script>
+{% endblock %}

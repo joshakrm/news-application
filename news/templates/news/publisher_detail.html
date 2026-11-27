@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ publisher.name }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <p class="kicker">Publisher</p>
+  <div class="title-row">
+    <h1 class="page-title">{{ publisher.name }}</h1>
+    {% url 'news:publisher_subscribe' publisher.pk as subscribe_url %}
+    {% include 'news/_subscribe.html' %}
+    {% if user.is_authenticated and publisher.owner_id == user.pk %}
+      <a class="btn btn-quiet" href="{% url 'news:publisher_manage' %}">Manage publication</a>
+    {% endif %}
+  </div>
+  {% if publisher.description %}<div class="lead">{{ publisher.description|linebreaks }}</div>{% endif %}
+
+  <div class="staff">
+    <div>
+      <h2 class="section-title">Editors</h2>
+      <ul>
+        {% for editor in publisher.editors.all %}<li>{{ editor }}</li>{% empty %}<li class="empty">None yet</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h2 class="section-title">Journalists</h2>
+      <ul>
+        {% for journalist in publisher.journalists.all %}
+          <li><a href="{% url 'news:journalist_detail' journalist.pk %}">{{ journalist }}</a></li>
+        {% empty %}
+          <li class="empty">None yet</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="section-title">Articles</h2>
+  <div class="card-list">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p class="empty">This publisher has no published articles yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Review queue · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">Review queue</h1>
+  <p class="lead">Articles waiting for an editor's approval. Approving an article
+    emails it to subscribers of its journalist and publisher.</p>
+  <div class="card-list">
+    {% for article in articles %}
+      <article class="card">
+        <p class="kicker">{{ article.publisher|default:"Independent" }}</p>
+        <h2><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>
+        <p class="excerpt">{{ article.content|truncatewords:40 }}</p>
+        <p class="meta">By {{ article.author }} &middot; submitted {{ article.created_at|date:"j F Y, H:i" }}</p>
+        <div class="actions">
+          <form method="post" action="{% url 'news:article_approve' article.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">Approve</button>
+          </form>
+          <a class="btn btn-quiet" href="{{ article.get_absolute_url }}">Read in full</a>
+          <a class="btn btn-quiet" href="{% url 'news:article_update' article.pk %}">Edit</a>
+          <a class="btn btn-danger" href="{% url 'news:article_delete' article.pk %}">Delete</a>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty">Nothing to review. Every submitted article has been approved.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

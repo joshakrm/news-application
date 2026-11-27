@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <article class="story">
+    <p class="kicker">
+      {% if article.publisher %}
+        <a href="{{ article.publisher.get_absolute_url }}">{{ article.publisher }}</a>
+      {% else %}
+        Independent
+      {% endif %}
+      {% if not article.approved %}<span class="badge badge-warn">Awaiting approval</span>{% endif %}
+    </p>
+    <h1>{{ article.title }}</h1>
+    <p class="meta">
+      By <a href="{% url 'news:journalist_detail' article.author.pk %}">{{ article.author }}</a>
+      &middot; {{ article.created_at|date:"j F Y, H:i" }}
+    </p>
+    <div class="story-body">{{ article.content|linebreaks }}</div>
+
+    {% if can_modify %}
+      <div class="actions">
+        {% if user.is_editor and not article.approved %}
+          <form method="post" action="{% url 'news:article_approve' article.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">Approve and publish</button>
+          </form>
+        {% endif %}
+        <a class="btn btn-quiet" href="{% url 'news:article_update' article.pk %}">Edit</a>
+        <a class="btn btn-danger" href="{% url 'news:article_delete' article.pk %}">Delete</a>
+      </div>
+    {% endif %}
+  </article>
+{% endblock %}

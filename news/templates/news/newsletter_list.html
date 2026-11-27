@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Newsletters · The Daily Dispatch{% endblock %}
+{% block content %}
+  <div class="title-row">
+    <h1 class="page-title">Newsletters</h1>
+    {% if perms.news.add_newsletter %}
+      <a class="btn" href="{% url 'news:newsletter_create' %}">Create a newsletter</a>
+    {% endif %}
+  </div>
+  <div class="card-list">
+    {% for newsletter in newsletters %}
+      <article class="card">
+        <h2><a href="{{ newsletter.get_absolute_url }}">{{ newsletter.title }}</a></h2>
+        <p class="excerpt">{{ newsletter.description|truncatewords:40 }}</p>
+        <p class="meta">Curated by {{ newsletter.author }} &middot; {{ newsletter.created_at|date:"j F Y" }}</p>
+      </article>
+    {% empty %}
+      <p class="empty">No newsletters have been created yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

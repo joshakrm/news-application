@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}My publication · The Daily Dispatch{% endblock %}
+{% block content %}
+  <p class="kicker">Publisher</p>
+  <div class="title-row">
+    <h1 class="page-title">{% if publisher %}Manage {{ publisher.name }}{% else %}Create your publication{% endif %}</h1>
+    {% if publisher %}
+      <a class="btn btn-quiet" href="{{ publisher.get_absolute_url }}">View public page</a>
+    {% endif %}
+  </div>
+  <p class="lead">Update your publication's details and choose the editors and
+    journalists who work for it. Journalists you select can publish articles
+    under your publication.</p>
+  <form method="post" class="form" novalidate>
+    {% include 'news/_form.html' %}
+    <div class="actions">
+      <button type="submit" class="btn">Save publication</button>
+    </div>
+  </form>
+{% endblock %}

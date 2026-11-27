@@ -1,0 +1,12 @@
+{% if user.is_authenticated and user.is_reader %}
+  <form method="post" action="{{ subscribe_url }}">
+    {% csrf_token %}
+    {% if is_subscribed %}
+      <button type="submit" class="btn btn-quiet">Unsubscribe</button>
+    {% else %}
+      <button type="submit" class="btn">Subscribe</button>
+    {% endif %}
+  </form>
+{% elif not user.is_authenticated %}
+  <a class="btn" href="{% url 'news:login' %}?next={{ request.path }}">Log in to subscribe</a>
+{% endif %}

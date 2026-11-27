@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Log in · The Daily Dispatch{% endblock %}
+{% block content %}
+  <h1 class="page-title">Log in</h1>
+  <form method="post" class="form form-narrow" novalidate>
+    {% include 'news/_form.html' %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="actions">
+      <button type="submit" class="btn">Log in</button>
+    </div>
+    <p class="help">No account yet? <a href="{% url 'news:register' %}">Sign up</a>.</p>
+  </form>
+{% endblock %}

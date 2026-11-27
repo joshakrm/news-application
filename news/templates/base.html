@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}The Daily Dispatch{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'news/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{% url 'news:article_list' %}">The Daily Dispatch</a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="{% url 'news:article_list' %}">News</a>
+        <a href="{% url 'news:publisher_list' %}">Publishers</a>
+        <a href="{% url 'news:journalist_list' %}">Journalists</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'news:newsletter_list' %}">Newsletters</a>
+          {% if user.is_reader %}
+            <a href="{% url 'news:subscribed_feed' %}">My feed</a>
+          {% elif user.is_journalist %}
+            <a href="{% url 'news:my_articles' %}">My articles</a>
+            <a href="{% url 'news:article_create' %}">Write</a>
+          {% elif user.is_editor %}
+            <a href="{% url 'news:review_queue' %}">Review queue</a>
+          {% elif user.is_publisher %}
+            <a href="{% url 'news:publisher_manage' %}">My publication</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+      <div class="account">
+        {% if user.is_authenticated %}
+          <span class="who">{{ user }} <span class="badge">{{ user.get_role_display }}</span></span>
+          <form method="post" action="{% url 'news:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-quiet">Log out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-quiet" href="{% url 'news:login' %}">Log in</a>
+          <a class="btn" href="{% url 'news:register' %}">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">The Daily Dispatch &middot; Independent journalism and curated publications.</div>
+  </footer>
+</body>
+</html>

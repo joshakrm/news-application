@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ newsletter.title }} · The Daily Dispatch{% endblock %}
+{% block content %}
+  <p class="kicker">Newsletter</p>
+  <h1 class="page-title">{{ newsletter.title }}</h1>
+  <p class="meta">Curated by {{ newsletter.author }} &middot; {{ newsletter.created_at|date:"j F Y" }}</p>
+  {% if newsletter.description %}<div class="lead">{{ newsletter.description|linebreaks }}</div>{% endif %}
+
+  {% if can_modify %}
+    <div class="actions">
+      <a class="btn btn-quiet" href="{% url 'news:newsletter_update' newsletter.pk %}">Edit</a>
+      <a class="btn btn-danger" href="{% url 'news:newsletter_delete' newsletter.pk %}">Delete</a>
+    </div>
+  {% endif %}
+
+  <h2 class="section-title">In this newsletter</h2>
+  <div class="card-list">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p class="empty">This newsletter has no articles yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

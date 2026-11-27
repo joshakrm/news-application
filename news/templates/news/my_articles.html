@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}My articles · The Daily Dispatch{% endblock %}
+{% block content %}
+  <div class="title-row">
+    <h1 class="page-title">My articles</h1>
+    <a class="btn" href="{% url 'news:article_create' %}">Write an article</a>
+  </div>
+  {% if articles %}
+    <table class="table">
+      <thead>
+        <tr><th>Title</th><th>Published by</th><th>Status</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for article in articles %}
+          <tr>
+            <td><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></td>
+            <td>{{ article.publisher|default:"Independent" }}</td>
+            <td>
+              {% if article.approved %}
+                <span class="badge badge-ok">Approved</span>
+              {% else %}
+                <span class="badge badge-warn">Awaiting approval</span>
+              {% endif %}
+            </td>
+            <td>{{ article.created_at|date:"j M Y" }}</td>
+            <td class="row-actions">
+              <a href="{% url 'news:article_update' article.pk %}">Edit</a>
+              <a href="{% url 'news:article_delete' article.pk %}">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">You have not written any articles yet.</p>
+  {% endif %}
+{% endblock %}
